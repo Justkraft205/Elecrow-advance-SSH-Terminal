@@ -40,49 +40,69 @@ const char *zahlen[] = {
     ">", "#", "->", "^^"
 };
 
-void inputfields(int x, int y, int xs, int ys, const char *name)
-{
+void inputfields(int x, int y, int xs, int ys, const char *name){
     lv_obj_t *button = lv_button_create(lv_screen_active());
-
     lv_obj_set_size(button, xs, ys);
     lv_obj_set_pos(button, x, y);
-
     input_button[input_count] = button;
     input_count++;
-
     lv_obj_t *label_button = lv_label_create(button);
-
     if (strcmp(name, "befehl") == 0) {
         active_field = label_button;
     }
-
     lv_label_set_text(label_button, name);
     lv_obj_set_style_text_font(label_button, &lv_font_unscii_8, 0);
     lv_obj_set_style_text_color(label_button, lv_color_hex(0xFFFFFF), 0);
-
     lv_obj_center(label_button);
-
     lv_obj_add_event_cb(button, activ_text, LV_EVENT_CLICKED, label_button);
 }
 
-void logkonsole(const char *name){
+void setansifont(const char *ansi){
+    if (ansi == NULL) {
+    return;}
+    short red = 0;
+    short green = 0;
+    short blue = 0;    
+    if (strstr(ansi, "31") != NULL) {
+    red = 255;
+    }else if (strstr(ansi, "32") != NULL) {
+    green = 255;
+    }else if (strstr(ansi, "33") != NULL) {
+    red = 255;
+    green = 255;
+    }else if (strstr(ansi, "34") != NULL) {
+    blue = 255;
+    }else if (strstr(ansi, "35") != NULL) {
+    red = 255;
+    blue = 255;
+    }else if (strstr(ansi, "36") != NULL) {
+    green = 255;
+    blue = 255;
+    }else if (strstr(ansi, "37") != NULL) {
+    red = 255;
+    green = 255;
+    blue = 255;
+    }
+    lv_color_t c = lv_color_make(red, green, blue);
+    lv_obj_set_style_text_font(label_button[line], &lv_font_unscii_8, 0);
+    lv_obj_set_style_text_color(label_button[line], c, 0);
+
+}
+
+void logkonsole(const char *name, const char *ansi){
     if (strcmp(name, "Erweiterung") == 0) {
         ESP_LOGI(TAG, "Erweiterung erkannt");
-    ylinee = 510 - ((line - 1) * 20);
-
+    ylinee = 520 - ((line - 1) * 20);
     for (int i = 0; i < line; i++) {
     label_y[i] = ylinee;
-    ESP_LOGI(TAG, "%d", label_y[i]);
     lv_obj_set_pos(label_button[i], 30, label_y[i]);
     ylinee += 20;
 }} else if (strcmp(name, "Back") == 0){
         ESP_LOGI(TAG, "Erweiterung rückgängig");
     ylinee = 300 - ((line - 1) * 20);
-    ESP_LOGI(TAG, "%d", ylinee);
 
     for (int i = 0; i < line; i++) {
     label_y[i] = ylinee;
-    ESP_LOGI(TAG, "%d", label_y[i]);
     lv_obj_set_pos(label_button[i], 30, label_y[i]);
     ylinee += 20;
     }
@@ -90,13 +110,11 @@ void logkonsole(const char *name){
     if (line >= 100) return;
     for (int i = 0; i < line; i++) {
         label_y[i] -= 20;
-        ESP_LOGI(TAG, "%d", label_y[i]);
         lv_obj_set_pos(label_button[i], 30, label_y[i]);}
     label_button[line] = lv_label_create(label);
     lv_obj_set_layout(label, LV_LAYOUT_NONE);
     lv_label_set_text(label_button[line], name);
-    lv_obj_set_style_text_font(label_button[line], &lv_font_unscii_8, 0);
-    lv_obj_set_style_text_color(label_button[line], lv_color_black(), 0);
+    setansifont(ansi);
     lv_obj_set_size(label_button[line], 900, 20);
     lv_label_set_long_mode(label_button[line], LV_LABEL_LONG_CLIP);
     label_y[line] = 300;
@@ -106,14 +124,8 @@ void logkonsole(const char *name){
 
 void chkonsole(const char *name) {
     line2 = line - 1;
-
     char buffer[256];
-
-    snprintf(buffer, sizeof(buffer), "%s%s",
-             lv_label_get_text(label_button[line2]), name);
-
-    ESP_LOGI(TAG, "Neuer Text: %s", buffer);
-
+    snprintf(buffer, sizeof(buffer), "%s%s",lv_label_get_text(label_button[line2]), name);
     lv_label_set_text(label_button[line2], buffer);
 }
 
@@ -154,21 +166,24 @@ void create_keyboard(int check, int shift2){
     }else {
     lv_obj_set_size(label, 1024, 530);
     lv_obj_set_pos(label, 0, 0);
+    lv_obj_remove_flag(lv_screen_active(), LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_scrollbar_mode(lv_screen_active(), LV_SCROLLBAR_MODE_OFF);
     keyboard_container = lv_obj_create(lv_screen_active());
-    lv_obj_set_size(keyboard_container, 1024, 100);
-    lv_obj_set_pos(keyboard_container, 0, 530);
+    lv_obj_remove_flag(keyboard_container, LV_OBJ_FLAG_SCROLLABLE);
+    lv_obj_set_scrollbar_mode(keyboard_container, LV_SCROLLBAR_MODE_OFF);
+    lv_obj_set_size(keyboard_container, 1024, 75);
+    lv_obj_set_pos(keyboard_container, 0, 535);
     lv_obj_set_style_bg_opa(keyboard_container, LV_OPA_TRANSP, 0);
     lv_obj_set_style_border_width(keyboard_container, 0, 0);
     lv_obj_set_style_pad_all(keyboard_container, 0, 0);
-    keyboard(gbuchstaben[33], 0, 530, 100, 70, check, button_event);
-    lv_obj_set_pos(input_button[0], 100, 530);
-    logkonsole("Erweiterung");}}
+    keyboard(gbuchstaben[33], 0, 535, 100, 63, check, button_event);
+    lv_obj_set_pos(input_button[0], 100, 535);
+    logkonsole("Erweiterung", 0);}}
 
 static lv_obj_t *keyboard(const char *button_text,int x, int y, int sx, int sy, int check,lv_event_cb_t callback){
     lv_obj_t *button;
     if (check == 1) {button = lv_button_create(keyboard_container);
     } else { button = lv_button_create(lv_screen_active());}
-    lv_obj_remove_flag(keyboard_container, LV_OBJ_FLAG_CLICKABLE);
     lv_obj_set_style_bg_color(button, lv_color_make(128, 128, 128), 0);
     lv_obj_set_style_bg_color(button, lv_color_hex(0x000000),LV_PART_MAIN | LV_STATE_PRESSED);
     lv_obj_set_size(button, sx, sy);
