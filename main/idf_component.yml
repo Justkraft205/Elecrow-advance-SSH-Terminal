@@ -14,3 +14,7 @@ dependencies:
     - if: target in [esp32p4, esp32h2]
     version: '0.16.1'
   
+  ch405labs_esp_libssh2:
+    git: https://github.com/nopnop2002/esp-idf-ssh-client.git
+    path: components/ch405labs_esp_libssh2
+    version: "*"
