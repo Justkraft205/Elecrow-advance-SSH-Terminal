@@ -15,7 +15,7 @@ static int label_y[100];
 void activ_text(lv_event_t *e);
 
 void inputfields(int x, int y, int xs, int ys, const char *name);
-void logkonsole(const char *name);
+void logkonsole(const char *name, const char *ansi);
 void chkonsole(const char *name);
 void create_keyboard(int check, int shift2);
 void button_event(lv_event_t *e);
