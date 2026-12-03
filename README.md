@@ -12,8 +12,9 @@ How to Use:
   -Download Github repo and open in Visual Stduio Code
   -Select your Elecrow Advance 7/9/10 Zoll screen and klick Upload
 </pre>
-
+<p>
 Commands:
   -LOAD: Load the last Saved Connection
   -BG: Changes the screen brightness
   -CLOSE: Closes the SSH-Connection
+</p>
